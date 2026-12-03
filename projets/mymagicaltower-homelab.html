@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyMagicalTower - Homelab | Nino Rigal</title>
+  <meta name="description" content="MyMagicalTower, mon homelab : un NAS que j'administre seul pour sauvegarder mes appareils et auto-héberger mes services avec Docker, partagés avec mes proches.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a class="site-brand" href="../index.html">Nino Rigal</a>
+      <div class="site-links">
+        <a href="../index.html#experiences">Expériences</a>
+        <a href="../index.html#formation">Formation</a>
+        <a href="../index.html#competences">Compétences</a>
+        <a href="../index.html#projets" class="active">Projets</a>
+        <a href="../index.html#contact">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="cv-page">
+    <article>
+      <div class="breadcrumb"><a href="../index.html">Accueil</a> / <a href="../index.html#projets">Projets</a> / MyMagicalTower - Homelab</div>
+
+      <header>
+        <div class="article-kind">Projet personnel</div>
+        <h1 class="article-title">MyMagicalTower - Homelab</h1>
+        <p class="article-lead">Mon NAS, que j'administre seul. Il sauvegarde automatiquement tous mes appareils et héberge, avec Docker, une médiathèque et des bibliothèques de lecture que je partage avec ma famille et quelques amis. Le tout est accessible à distance sans que le serveur soit jamais exposé directement sur Internet.</p>
+        <div class="tags" style="margin-top:.9rem"><span class="tag">Docker</span><span class="tag">Self-hosting</span><span class="tag">NAS</span><span class="tag">Sauvegardes</span><span class="tag">Reverse proxy</span><span class="tag">VPN</span></div>
+      </header>
+
+      <dl class="article-meta">
+        <div><dt>Type</dt><dd>Projet personnel</dd></div>
+        <div><dt>Rôle</dt><dd>Conception et administration en autonomie</dd></div>
+        <div><dt>Période</dt><dd>Depuis décembre 2025</dd></div>
+        <div><dt>Utilisateurs</dt><dd>Moi, ma famille proche et quelques amis</dd></div>
+      </dl>
+
+      <div class="article-body">
+        <section id="contexte">
+          <h2>Contexte</h2>
+          <p>J'ai toujours aimé les mages des histoires de fantasy. Tout mage digne de ce nom possède sa propre tour, qui lui ressemble et qu'il agrandit au fil de ses découvertes. MyMagicalTower, c'est la mienne : un serveur à la maison que je construis petit à petit.</p>
+          <p>Je me suis lancé en décembre 2025 avec l'achat d'un NAS, pour plusieurs raisons à la fois : reprendre la main sur mes données personnelles, réduire mes abonnements à des services en ligne, et surtout apprendre en mettant les mains dans le cambouis.</p>
+        </section>
+
+        <section id="objectifs">
+          <h2>Objectifs</h2>
+          <ul>
+            <li><strong>Sauvegarder</strong> automatiquement mes PC, mon téléphone et ma tablette au même endroit.</li>
+            <li><strong>Auto-héberger</strong> les services que j'utilise au quotidien plutôt que de dépendre d'abonnements.</li>
+            <li><strong>Partager</strong> ma médiathèque et mes lectures avec mes proches, de façon simple et sécurisée.</li>
+            <li><strong>Apprendre</strong> Docker, Linux et les bases du réseau sur un vrai système, utilisé tous les jours.</li>
+            <li>Disposer d'un <strong>environnement de test</strong> pour mes projets personnels.</li>
+          </ul>
+        </section>
+
+        <section id="demarche">
+          <h2>Démarche & architecture</h2>
+          <p><strong>Le matériel a évolué avec les besoins.</strong> Au départ, un NAS 2 baies avec deux disques durs de 4 To en RAID. J'ai ensuite doublé la mémoire vive (de 8 à 16 Go), puis ajouté deux SSD NVMe de 250 Go.</p>
+          <p><strong>Deux niveaux de stockage.</strong> Les SSD accueillent Docker, mes projets et le cache : ce qui doit être rapide. Les disques durs gardent les gros volumes : médias, livres et sauvegardes. Séparer les deux garde les services réactifs sans sacrifier la capacité.</p>
+          <p><strong>Les conteneurs.</strong> Chaque service tourne dans son propre conteneur Docker, décrit dans un fichier docker-compose. J'utilise l'interface graphique du NAS pour les déploiements simples, et je passe en SSH sur le terminal dès que le besoin devient plus technique.</p>
+          <p><strong>L'accès à distance.</strong> Le serveur n'est jamais exposé directement sur Internet. Pour mon usage personnel, je passe par un réseau privé <strong>Tailscale</strong> (VPN). Pour les services partagés avec mes proches, un nom de domaine passe par <strong>Cloudflare</strong>, qui se place devant le serveur. Un <strong>reverse proxy Nginx</strong> distribue ensuite chaque requête vers le bon service.</p>
+
+          <figure class="arch">
+            <svg viewBox="0 0 760 450" role="img" aria-labelledby="arch-title arch-desc" xmlns="http://www.w3.org/2000/svg">
+              <title id="arch-title">Architecture de MyMagicalTower</title>
+              <desc id="arch-desc">Les utilisateurs accèdent au NAS via Tailscale ou Cloudflare, puis un reverse proxy Nginx redirige vers les services Docker. Docker tourne sur les SSD NVMe, les données sur les disques durs en RAID. Les appareils sont sauvegardés automatiquement sur le NAS, et les documents importants sont copiés sur Google Drive.</desc>
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M0,0 L10,5 L0,10 z" class="arch-head"/>
+                </marker>
+              </defs>
+
+              <!-- Cadre du NAS -->
+              <rect x="365" y="8" width="387" height="342" rx="12" class="arch-frame"/>
+              <text x="382" y="31" class="arch-frame-label">MyMagicalTower · NAS 2 baies</text>
+
+              <!-- Utilisateurs -->
+              <rect x="10" y="50" width="140" height="60" rx="8" class="arch-box-strong"/>
+              <text x="80" y="76" class="arch-t-strong">Moi, ma famille</text>
+              <text x="80" y="94" class="arch-t-strong">et mes amis</text>
+
+              <!-- Accès -->
+              <rect x="190" y="18" width="150" height="54" rx="8" class="arch-box"/>
+              <text x="265" y="41" class="arch-t">Tailscale</text>
+              <text x="265" y="59" class="arch-s">VPN privé</text>
+
+              <rect x="190" y="88" width="150" height="54" rx="8" class="arch-box"/>
+              <text x="265" y="111" class="arch-t">Cloudflare</text>
+              <text x="265" y="129" class="arch-s">nom de domaine</text>
+
+              <path d="M150,72 L188,48" class="arch-line" marker-end="url(#arrow)"/>
+              <path d="M150,88 L188,112" class="arch-line" marker-end="url(#arrow)"/>
+              <path d="M340,45 L383,74" class="arch-line" marker-end="url(#arrow)"/>
+              <path d="M340,115 L383,88" class="arch-line" marker-end="url(#arrow)"/>
+
+              <!-- Reverse proxy -->
+              <rect x="385" y="50" width="140" height="60" rx="8" class="arch-box"/>
+              <text x="455" y="76" class="arch-t">Reverse proxy</text>
+              <text x="455" y="94" class="arch-s">Nginx</text>
+              <path d="M525,80 L543,80" class="arch-line" marker-end="url(#arrow)"/>
+
+              <!-- Services -->
+              <rect x="545" y="45" width="195" height="175" rx="8" class="arch-box"/>
+              <text x="642" y="70" class="arch-t">Services Docker</text>
+              <text x="562" y="98" class="arch-li">Jellyfin · films et séries</text>
+              <text x="562" y="122" class="arch-li">Kavita · romans</text>
+              <text x="562" y="146" class="arch-li">Audiobookshelf · livres audio</text>
+              <text x="562" y="170" class="arch-li">Bibliothèque de mangas</text>
+              <text x="562" y="194" class="arch-li">Tests de mes projets</text>
+
+              <!-- Stockage -->
+              <rect x="385" y="262" width="165" height="68" rx="8" class="arch-box-soft"/>
+              <text x="467" y="288" class="arch-t">Disques 2 × 4 To</text>
+              <text x="467" y="308" class="arch-s">RAID · médias, sauvegardes</text>
+
+              <rect x="570" y="262" width="170" height="68" rx="8" class="arch-box-soft"/>
+              <text x="655" y="288" class="arch-t">SSD NVMe 2 × 250 Go</text>
+              <text x="655" y="308" class="arch-s">Docker, projets, cache</text>
+
+              <path d="M655,220 L655,260" class="arch-line" marker-end="url(#arrow)"/>
+              <path d="M590,220 L500,260" class="arch-line arch-dash" marker-end="url(#arrow)"/>
+              <text x="533" y="243" class="arch-s arch-right">données</text>
+
+              <!-- Appareils et sauvegardes -->
+              <rect x="10" y="266" width="150" height="60" rx="8" class="arch-box-strong"/>
+              <text x="85" y="292" class="arch-t-strong">Mes appareils</text>
+              <text x="85" y="310" class="arch-s-strong">PC · téléphone · tablette</text>
+              <path d="M160,296 L383,296" class="arch-line" marker-end="url(#arrow)"/>
+              <text x="272" y="286" class="arch-s">sauvegarde automatique</text>
+
+              <rect x="190" y="380" width="150" height="56" rx="8" class="arch-box"/>
+              <text x="265" y="403" class="arch-t">Google Drive</text>
+              <text x="265" y="421" class="arch-s">documents importants</text>
+              <path d="M455,330 L455,408 L342,408" class="arch-line" marker-end="url(#arrow)"/>
+              <text x="465" y="384" class="arch-s arch-left">copie hors site</text>
+            </svg>
+            <figcaption>Vue d'ensemble de l'architecture (simplifiée).</figcaption>
+          </figure>
+        </section>
+
+        <section id="stack">
+          <h2>Services hébergés</h2>
+          <h3>Partagés avec mes proches</h3>
+          <ul>
+            <li><strong>Jellyfin</strong> : ma médiathèque de films et séries.</li>
+            <li><strong>Kavita</strong> : ma bibliothèque de romans.</li>
+            <li><strong>Audiobookshelf</strong> : mes livres audio, avec reprise de la lecture là où on s'était arrêté.</li>
+          </ul>
+
+          <h3>Pour mon usage personnel</h3>
+          <ul>
+            <li><strong>Une bibliothèque de mangas</strong> : je lis énormément de mangas, c'est l'un des services que j'utilise le plus.</li>
+            <li><strong>Un environnement de test</strong> pour mes projets personnels, avant leur mise en ligne.</li>
+          </ul>
+
+          <p>Côté infrastructure : <strong>Docker</strong> et docker-compose pour les services, <strong>Nginx</strong> comme reverse proxy, <strong>Tailscale</strong> et <strong>Cloudflare</strong> pour l'accès à distance, et l'outil de sauvegarde intégré au NAS.</p>
+        </section>
+
+        <section id="sauvegardes">
+          <h2>Sauvegardes</h2>
+          <p>Mes PC, mon téléphone et ma tablette sont sauvegardés automatiquement sur le NAS : les photos pour tous les appareils, et les documents pour les PC. Les disques en RAID protègent ces données contre la panne d'un disque. Les documents vraiment importants sont en plus copiés sur Google Drive, pour en garder une version hors de chez moi.</p>
+          <p>Ce n'est pas encore parfait, et j'en suis conscient : le RAID protège d'une panne matérielle, pas d'une suppression accidentelle ou d'un logiciel malveillant. Je n'ai pas encore testé de restauration complète. Améliorer cette partie est la prochaine étape (voir plus bas).</p>
+        </section>
+
+        <section id="difficultes">
+          <h2>Difficultés rencontrées</h2>
+          <ul>
+            <li><strong>Apprendre Docker sur le tas.</strong> Je ne connaissais pas Docker en commençant. Chaque nouveau service a apporté son lot de problèmes, que j'ai résolus un par un, en m'appuyant sur un assistant IA (Claude) pour comprendre chaque erreur plutôt que de simplement la contourner.</li>
+            <li><strong>Des conflits de ports.</strong> À force d'ajouter des services, plusieurs ont fini par réclamer le même port. Plutôt que de corriger au cas par cas, j'ai listé tous les ports utilisés et tout réparti à nouveau : chaque service s'écarte des ports par défaut, ce qui le rend moins évident à repérer, et chaque projet dispose de sa propre plage de ports. Résultat : aucun projet ne gêne plus les autres, et ajouter un service ne casse plus rien.</li>
+            <li><strong>Un stockage qui se remplit très vite.</strong> Entre les médias, les livres et les sauvegardes de plusieurs appareils, l'espace disque part vite. Il a fallu réfléchir à ce qui va sur les SSD et ce qui va sur les disques durs.</li>
+          </ul>
+        </section>
+
+        <section id="resultats">
+          <h2>Résultats</h2>
+          <ul>
+            <li>Un serveur qui tourne au quotidien depuis décembre 2025 et sert plusieurs personnes.</li>
+            <li>Tous mes appareils sont sauvegardés automatiquement, sans action de ma part.</li>
+            <li>Des services accessibles de partout, sans exposer directement le serveur.</li>
+            <li>Moins de dépendance aux abonnements et aux services en ligne pour mes médias et mes lectures.</li>
+          </ul>
+        </section>
+
+        <section id="apprentissages">
+          <h2>Ce que j'en retiens</h2>
+          <p>Ce projet m'a appris Docker par la pratique, sur un système dont je suis le seul responsable. Quand quelque chose casse, personne d'autre ne le répare. C'est exactement le genre d'apprentissage qui me plaît : comprendre comment ça marche, et pourquoi on le fait comme ça.</p>
+          <p><strong>Ce que je ferais autrement : être plus audacieux.</strong> J'avais déjà une idée de ce que je voulais construire, mais je n'ai pas osé investir davantage, de peur de ne pas prendre le temps de m'en occuper. J'aurais dû partir sur plus de baies et plus de stockage dès le départ : un NAS 2 baies se remplit beaucoup plus vite qu'on ne l'imagine.</p>
+          <p>Avec le recul, c'est sans doute l'une de mes activités préférées de cette première année. Les soirées passées à déboguer pour réussir à mettre un site en ligne ou à faire fonctionner un service. Tout perdre parce que j'enregistrais mes données à l'intérieur du conteneur que je venais de supprimer, et comprendre ce jour-là à quoi servent vraiment les volumes Docker. C'est dans ce genre de situations que j'ai le plus appris.</p>
+          <p><strong>Pour la suite, la tour continue de grandir :</strong></p>
+          <ul>
+            <li>Mettre en place un <strong>DNS local avec blocage des publicités</strong> pour tout le réseau de la maison.</li>
+            <li>Passer à un <strong>outil de sauvegarde plus complet</strong>, avec une vraie copie hors site et des tests de restauration réguliers.</li>
+            <li>Augmenter la <strong>capacité de stockage</strong>.</li>
+          </ul>
+        </section>
+      </div>
+    </article>
+
+    <nav class="article-nav">
+      <a href="../index.html#projets">← Tous les projets</a>
+    </nav>
+
+    <footer class="cv-footer">&copy; 2026 Nino Rigal</footer>
+  </main>
+
+</body>
+</html>
