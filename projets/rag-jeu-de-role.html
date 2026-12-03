@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assistant de jeu de rôle - RAG local | Nino Rigal</title>
+  <meta name="description" content="Un assistant RAG 100 % local qui répond à mes questions de règles de D&amp;D 5e à partir de plus de 3 000 pages de livres, en citant le livre et la page. Recherche hybride, reranking et LLM local via Ollama.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a class="site-brand" href="../index.html">Nino Rigal</a>
+      <div class="site-links">
+        <a href="../index.html#experiences">Expériences</a>
+        <a href="../index.html#formation">Formation</a>
+        <a href="../index.html#competences">Compétences</a>
+        <a href="../index.html#projets" class="active">Projets</a>
+        <a href="../index.html#contact">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="cv-page">
+    <article>
+      <div class="breadcrumb"><a href="../index.html">Accueil</a> / <a href="../index.html#projets">Projets</a> / Assistant de jeu de rôle - RAG local</div>
+
+      <header>
+        <div class="article-kind">Projet personnel</div>
+        <h1 class="article-title">Assistant de jeu de rôle - RAG local</h1>
+        <p class="article-lead">Un assistant de règles qui tourne entièrement sur ma machine. Il a indexé plus de 3 000 pages de livres de Donjons &amp; Dragons 5e et répond à mes questions depuis un terminal ou Discord, en citant le livre et la page de chaque information. Aucune donnée ne quitte mon ordinateur.</p>
+        <div class="tags" style="margin-top:.9rem"><span class="tag">Python</span><span class="tag">RAG</span><span class="tag">LLM local</span><span class="tag">Ollama</span><span class="tag">Recherche hybride</span><span class="tag">ChromaDB</span><span class="tag">PyMuPDF</span><span class="tag">Discord</span></div>
+      </header>
+
+      <dl class="article-meta">
+        <div><dt>Type</dt><dd>Projet personnel</dd></div>
+        <div><dt>Rôle</dt><dd>Projet solo, développé avec Claude Code</dd></div>
+        <div><dt>Période</dt><dd>Septembre 2026</dd></div>
+        <div><dt>Liens</dt><dd>Code non publié pour le moment</dd></div>
+      </dl>
+
+      <div class="article-body">
+        <section id="contexte">
+          <h2>Contexte</h2>
+          <p>Passionné de jeu de rôle, j'ai rapidement eu envie de nouvelles aventures et j'ai acheté plusieurs livres, notamment via des campagnes Kickstarter. Ces campagnes fournissent le livre papier, mais aussi sa version PDF.</p>
+          <p>Avec le temps, retrouver une règle est devenu un vrai problème. La recherche par mot-clé dans un PDF ne fonctionne que si l'on sait déjà dans quel livre chercher. Or un même auteur publie souvent plusieurs suppléments, et une règle, un objet ou une créature peut se trouver dans n'importe lequel d'entre eux.</p>
+          <p>Chez SRA SO, j'ai participé à la mise en place d'un LLM augmenté par RAG pour interroger des données métier en langage naturel. J'ai voulu appliquer la même approche à mon propre besoin : un assistant capable de chercher dans tous mes livres à la fois et de me répondre en m'indiquant où se trouve l'information.</p>
+          <p>J'ai choisi de tout faire tourner en local, pour trois raisons : le contenu des livres que j'ai achetés ne quitte pas ma machine, il n'y a aucun abonnement à payer, et c'était l'occasion de maîtriser chaque brique d'un RAG plutôt que de passer par une API.</p>
+        </section>
+
+        <section id="objectifs">
+          <h2>Objectifs</h2>
+          <ul>
+            <li>Poser une question en langage naturel et obtenir une réponse construite à partir de <strong>l'ensemble de mes livres</strong>.</li>
+            <li><strong>Citer systématiquement les sources</strong> : le livre, la section et la page imprimée, pour pouvoir vérifier dans le livre papier.</li>
+            <li>Répondre <strong>uniquement à partir des livres</strong>, et dire clairement quand l'information n'y figure pas plutôt que de l'inventer.</li>
+            <li>Faire tourner l'ensemble <strong>sur une seule carte graphique de 12 Go</strong>.</li>
+            <li>Ajouter un nouveau livre sans devoir tout réindexer.</li>
+          </ul>
+          <p>Pour cette première version, j'ai délibérément limité le périmètre à <strong>D&amp;D 5e et aux PDF en anglais</strong>. J'échange avec l'assistant en anglais, la langue des livres : cela évite une étape de traduction susceptible de déformer le sens précis d'une règle.</p>
+        </section>
+
+        <section id="demarche">
+          <h2>Démarche & architecture</h2>
+          <p>Le système repose sur deux circuits indépendants. <strong>L'ingestion</strong> transforme chaque PDF en extraits indexés, une seule fois par livre. <strong>Le circuit de question</strong> retrouve les extraits pertinents et les transmet au modèle de langage, à chaque requête.</p>
+
+          <figure class="arch">
+            <svg viewBox="0 0 760 390" role="img" aria-labelledby="rag-title rag-desc" xmlns="http://www.w3.org/2000/svg">
+              <title id="rag-title">Architecture de l'assistant RAG</title>
+              <desc id="rag-desc">Ingestion : les PDF sont extraits en Markdown, découpés par titres, vectorisés avec bge-m3 et stockés dans un index local ChromaDB et BM25. Question : la requête est reformulée par le LLM, une recherche hybride interroge l'index, un reranker garde les 6 meilleurs extraits, puis qwen3 via Ollama génère la réponse avec ses sources.</desc>
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M0,0 L10,5 L0,10 z" class="arch-head"/>
+                </marker>
+              </defs>
+
+              <!-- Cadre de la machine locale -->
+              <rect x="170" y="8" width="582" height="364" rx="12" class="arch-frame"/>
+              <text x="187" y="31" class="arch-frame-label">Machine locale · GPU 12 Go</text>
+
+              <!-- Circuit 1 : ingestion -->
+              <text x="190" y="57" class="arch-s arch-left">Ingestion · à l'ajout d'un livre</text>
+
+              <rect x="10" y="66" width="140" height="60" rx="8" class="arch-box-strong"/>
+              <text x="80" y="92" class="arch-t-strong">Livres PDF</text>
+              <text x="80" y="110" class="arch-s-strong">D&amp;D 5e · anglais</text>
+              <path d="M150,96 L188,96" class="arch-line" marker-end="url(#arrow)"/>
+
+              <rect x="190" y="66" width="118" height="60" rx="8" class="arch-box"/>
+              <text x="249" y="92" class="arch-t">Extraction</text>
+              <text x="249" y="110" class="arch-s">PDF → Markdown</text>
+              <path d="M308,96 L331,96" class="arch-line" marker-end="url(#arrow)"/>
+
+              <rect x="333" y="66" width="118" height="60" rx="8" class="arch-box"/>
+              <text x="392" y="92" class="arch-t">Découpage</text>
+              <text x="392" y="110" class="arch-s">par titres</text>
+              <path d="M451,96 L474,96" class="arch-line" marker-end="url(#arrow)"/>
+
+              <rect x="476" y="66" width="118" height="60" rx="8" class="arch-box"/>
+              <text x="535" y="92" class="arch-t">Embeddings</text>
+              <text x="535" y="110" class="arch-s">bge-m3</text>
+              <path d="M594,96 L617,96" class="arch-line" marker-end="url(#arrow)"/>
+
+              <rect x="619" y="66" width="118" height="60" rx="8" class="arch-box-soft"/>
+              <text x="678" y="92" class="arch-t">Index local</text>
+              <text x="678" y="110" class="arch-s">ChromaDB + BM25</text>
+
+              <!-- Liaison index -> recherche -->
+              <path d="M678,126 L678,186 L392,186 L392,248" class="arch-line arch-dash" marker-end="url(#arrow)"/>
+              <text x="535" y="178" class="arch-s">extraits candidats</text>
+
+              <!-- Circuit 2 : question -->
+              <text x="190" y="240" class="arch-s arch-left">Question · à chaque requête</text>
+
+              <rect x="10" y="250" width="140" height="60" rx="8" class="arch-box-strong"/>
+              <text x="80" y="276" class="arch-t-strong">Ma question</text>
+              <text x="80" y="294" class="arch-s-strong">terminal · Discord</text>
+              <path d="M150,280 L188,280" class="arch-line" marker-end="url(#arrow)"/>
+
+              <rect x="190" y="250" width="118" height="60" rx="8" class="arch-box"/>
+              <text x="249" y="276" class="arch-t">Reformulation</text>
+              <text x="249" y="294" class="arch-s">requête autonome</text>
+              <path d="M308,280 L331,280" class="arch-line" marker-end="url(#arrow)"/>
+
+              <rect x="333" y="250" width="118" height="60" rx="8" class="arch-box"/>
+              <text x="392" y="276" class="arch-t">Recherche</text>
+              <text x="392" y="294" class="arch-s">vecteurs + BM25</text>
+              <path d="M451,280 L474,280" class="arch-line" marker-end="url(#arrow)"/>
+
+              <rect x="476" y="250" width="118" height="60" rx="8" class="arch-box"/>
+              <text x="535" y="276" class="arch-t">Reranking</text>
+              <text x="535" y="294" class="arch-s">6 meilleurs extraits</text>
+              <path d="M594,280 L617,280" class="arch-line" marker-end="url(#arrow)"/>
+
+              <rect x="619" y="250" width="118" height="60" rx="8" class="arch-box"/>
+              <text x="678" y="276" class="arch-t">Génération</text>
+              <text x="678" y="294" class="arch-s">qwen3 · Ollama</text>
+
+              <!-- Retour de la réponse -->
+              <path d="M678,310 L678,350 L80,350 L80,312" class="arch-line" marker-end="url(#arrow)"/>
+              <text x="420" y="342" class="arch-s">réponse + sources (livre, section, page)</text>
+            </svg>
+            <figcaption>Les deux circuits du système (vue simplifiée).</figcaption>
+          </figure>
+
+          <h3>Extraire proprement des PDF de jeu de rôle</h3>
+          <p>Les livres de jeu de rôle sont des documents difficiles à exploiter : mise en page sur deux colonnes, encadrés, tableaux de caractéristiques, illustrations pleine page. J'utilise <strong>pymupdf4llm</strong>, qui convertit chaque page en Markdown en détectant les titres, les colonnes et les tableaux, complété par des traitements spécifiques avec PyMuPDF : retrait des en-têtes, pieds de page et numéros de page, lecture des encadrés et des signets du PDF (détaillés plus bas).</p>
+          <p>Le texte brut extrait est mis en cache, et le nettoyage est appliqué à chaque lecture du cache. Je peux ainsi améliorer le nettoyage ou le découpage en quelques minutes, sans relancer l'extraction, qui est l'étape la plus lente.</p>
+
+          <h3>Découper en suivant la structure du livre</h3>
+          <p>Plutôt qu'un découpage en blocs de taille fixe, j'ai écrit un découpage qui suit les titres du document. L'objectif est qu'une fiche de créature, un sort ou un objet magique forme <strong>un seul extrait cohérent</strong> : les sous-titres internes d'une fiche (« Actions », « Reactions », « Traits »…) ne coupent pas la section. Les sections trop longues sont redécoupées entre deux paragraphes (700 tokens maximum, 80 de chevauchement), en répétant l'en-tête des tableaux.</p>
+          <p>Chaque extrait commence par le nom du livre et le chemin complet de ses titres, par exemple <em>Chapitre III &gt; Bestiaire &gt; Nom de la créature</em>. Ce contexte aide à la fois la recherche et le modèle de langage, et sert ensuite à citer la source.</p>
+
+          <h3>Une recherche hybride, puis un reranking</h3>
+          <p>Mes livres sont des suppléments remplis de <strong>noms inventés</strong> : créatures, objets, lieux, factions. Un modèle d'embedding ne les connaît pas, alors qu'une recherche par mots-clés les retrouve mot pour mot. J'ai donc combiné deux recherches :</p>
+          <ul>
+            <li>Une <strong>recherche vectorielle</strong> (bge-m3, ChromaDB), qui trouve les passages proches par le sens.</li>
+            <li>Une <strong>recherche par mots-clés BM25</strong>, qui trouve les termes exacts.</li>
+          </ul>
+          <p>Avant la recherche, le LLM <strong>reformule la question</strong> en une requête autonome, avec la terminologie officielle du jeu. Il s'appuie sur les trois derniers échanges, ce qui permet de poser des questions de suite. Les deux recherches portent à la fois sur la question d'origine et sur sa reformulation. Les quatre classements obtenus sont fusionnés par <strong>Reciprocal Rank Fusion</strong>, puis un <strong>reranker</strong> (cross-encoder bge-reranker-v2-m3) relit les 30 meilleurs candidats et n'en garde que 6.</p>
+
+          <h3>Une génération ancrée dans les sources</h3>
+          <p>Les 6 extraits, numérotés, sont transmis à <strong>qwen3:8b</strong> via Ollama, avec une température basse (0,2) pour limiter les écarts. Le prompt système impose des règles strictes : utiliser uniquement les extraits fournis, citer chaque affirmation importante avec le numéro de son extrait, reproduire exactement les valeurs chiffrées (dés, portées, difficultés), signaler explicitement les contradictions entre deux passages et dire « je ne trouve pas » quand l'information est absente.</p>
+          <p>La réponse s'affiche au fil de sa génération, suivie de la liste des sources avec leur score de pertinence. Les numéros de page sont convertis en <strong>pages imprimées</strong>, grâce à un décalage réglé pour chaque livre, afin de retrouver directement le passage dans le livre papier.</p>
+
+          <h3>Une ingestion incrémentale</h3>
+          <p>Chaque PDF est identifié par son empreinte SHA-256. À chaque ingestion, un livre inchangé est ignoré, un livre modifié est réindexé et un livre retiré du dossier disparaît de l'index. Ajouter un nouveau livre ne demande donc qu'une commande.</p>
+        </section>
+
+        <section id="stack">
+          <h2>Stack technique</h2>
+          <ul>
+            <li><strong>Python</strong>, sans framework d'orchestration (ni LangChain, ni LlamaIndex) : chaque étape est un module court et lisible, et tous les réglages sont centralisés dans un fichier de configuration YAML.</li>
+            <li><strong>pymupdf4llm</strong> et <strong>PyMuPDF</strong> : extraction en Markdown, détection des encadrés, lecture des signets.</li>
+            <li><strong>bge-m3</strong> (sentence-transformers, 1024 dimensions) : embeddings multilingues, sur GPU en float16.</li>
+            <li><strong>ChromaDB</strong> : base vectorielle locale et persistante.</li>
+            <li><strong>rank-bm25</strong> : recherche par mots-clés, reconstruite en mémoire au démarrage pour rester toujours synchronisée avec la base.</li>
+            <li><strong>bge-reranker-v2-m3</strong> : reranking des candidats par cross-encoder.</li>
+            <li><strong>Ollama</strong> avec <strong>qwen3:8b</strong> : reformulation des questions et génération des réponses.</li>
+            <li><strong>Interfaces</strong> : un outil en ligne de commande (mode conversation, filtre par livre, mode debug qui affiche la reformulation et les extraits retenus) et un <strong>bot Discord</strong>. Une interface Streamlit a servi au début du projet.</li>
+            <li><strong>Claude Code</strong> comme assistant de développement.</li>
+          </ul>
+          <p>Le matériel a guidé plusieurs choix. Sur une RTX A2000 de 12 Go, l'embedding et le reranker occupent environ 2,3 Go. J'ai retenu le modèle de 8 milliards de paramètres plutôt que celui de 14 pour garder de la marge en mémoire vidéo.</p>
+          <p>Le bot Discord me permet d'interroger l'assistant depuis n'importe quel appareil. Il répond simplement à mes questions, en tenant compte du contexte de la conversation. Comme je ne l'utilise pas tous les jours, je le lance uniquement quand j'en ai besoin, pour ne pas mobiliser la carte graphique en permanence.</p>
+          <!-- À compléter : détails de l'intégration Discord une fois le code disponible. -->
+        </section>
+
+        <section id="difficultes">
+          <h2>Difficultés rencontrées</h2>
+          <ul>
+            <li><strong>Des fiches de créatures mélangées.</strong> C'était le problème le plus grave pour la fiabilité : une fiche se retrouvait avec les actions de la créature voisine, et l'assistant aurait affirmé avec assurance une capacité fausse. En affichant la page, j'ai compris la cause : chaque fiche est un encadré pleine largeur contenant deux colonnes, et l'extracteur lisait toute la colonne de gauche des deux fiches, puis toute celle de droite. J'ai écrit une détection des encadrés à partir des formes dessinées dans le PDF. La page est ensuite découpée en bandes horizontales, lues séparément. Le texte reste vectoriel, sans recours à l'OCR.</li>
+            <li><strong>Une extraction trop lente.</strong> Le premier livre de 377 pages demandait 30 minutes, soit 4,5 secondes par page. Le profilage avec cProfile a montré que le modèle de mise en page n'était pas en cause : l'essentiel du temps partait dans le décodage des illustrations haute résolution, répété plusieurs fois par page. Les supprimer accélérait encore davantage, mais certains tableaux n'étaient plus reconnus comme tels. J'ai finalement choisi de les réduire à 20 dpi en mémoire, sans modifier le fichier : l'extraction est environ <strong>6 fois plus rapide</strong>, avec un texte identique, et un livre de plus de 600 pages est traité en 8 minutes environ.</li>
+            <li><strong>Une structure de sections peu fiable.</strong> La détection des titres par la mise en page ratait des titres de chapitre, d'où des citations fausses, et prenait des sous-titres descriptifs en italique pour de vrais titres, ce qui séparait un objet de son nom. J'ai utilisé les <strong>signets du PDF</strong> (sa table des matières cliquable) comme squelette de la structure, empêché les titres entièrement en italique de couper une section, et normalisé les titres en petites capitales mal encodés.</li>
+            <li><strong>Un environnement GPU à deux cartes.</strong> PyTorch sélectionnait par défaut ma carte d'affichage, dont l'architecture récente n'était pas prise en charge par la version installée. J'ai isolé la carte dédiée à l'IA avec la variable <code>CUDA_VISIBLE_DEVICES</code>, pour PyTorch comme pour Ollama.</li>
+          </ul>
+          <p>Ces corrections m'ont confirmé une chose : dans un RAG, la qualité des extraits compte davantage que le prompt. Le plus gros risque d'hallucination ne venait pas du modèle, mais d'extraits faux qu'il restituait fidèlement.</p>
+        </section>
+
+        <section id="resultats">
+          <h2>Résultats</h2>
+          <ul>
+            <li><strong>Plus de 3 000 pages</strong> de livres D&amp;D 5e indexées et interrogeables en une seule question.</li>
+            <li>Lors des premiers tests, sur deux livres (près de 1 000 pages, environ 3 000 extraits), le bon passage est sorti <strong>en première position à chaque question testée</strong>, avec des scores de pertinence de 0,94 à 0,99.</li>
+            <li>Les fiches de créatures restituent désormais les bonnes attaques, avec leurs bonus et leurs dégâts exacts, là où la première version mélangeait deux créatures.</li>
+            <li>Je retrouve une règle sans savoir à l'avance dans quel livre elle se trouve, et la source citée me permet de la vérifier immédiatement.</li>
+          </ul>
+          <p>Pour mesurer la qualité de façon objective, j'ai construit un <strong>jeu d'évaluation de 27 questions</strong>, dont chaque réponse a été vérifiée dans les livres. Il couvre des règles chiffrées, des fiches de créatures, des réponses réparties dans deux livres, des pages à la mise en page piégeuse, et des questions volontairement hors des livres, pour vérifier que l'assistant reconnaît ne pas savoir. Le script d'évaluation mesure séparément :</p>
+          <ul>
+            <li><strong>La recherche</strong> : le bon passage figure-t-il parmi les extraits retenus, et à quel rang ? Le script calcule le taux de réussite, le taux en première position et le MRR.</li>
+            <li><strong>La réponse</strong> : contient-elle les éléments attendus, et aucun élément interdit comme une valeur inventée ?</li>
+          </ul>
+          <p>Chaque lancement est historisé, ce qui permet de comparer objectivement deux réglages ou deux modèles. La mesure sur la base complète reste à faire.</p>
+          <p><strong>Limites identifiées.</strong> Le modèle de 8 milliards de paramètres manque parfois de finesse. Lors d'un test, la recherche a bien remonté deux passages d'un même livre qui se contredisaient, mais le modèle ne l'a pas signalé. C'est ce cas qui m'a conduit à renforcer la règle sur les contradictions dans le prompt, et il illustre l'intérêt de toujours citer les sources. Certaines pages très chargées, comme deux sorts imprimés côte à côte ou des tableaux complexes, restent imparfaitement extraites.</p>
+          <!-- Captures d'écran à ajouter : <figure><img src="../assets/img/rag-jeu-de-role/xxx.png" alt="..."><figcaption>...</figcaption></figure> -->
+        </section>
+
+        <section id="apprentissages">
+          <h2>Ce que j'en retiens</h2>
+          <p>Ce projet m'a permis de construire un RAG complet de bout en bout et d'en comprendre chaque brique : extraction de documents complexes, découpage, recherche hybride, fusion de classements, reranking, génération ancrée et évaluation. J'ai aussi appris à configurer des LLM locaux avec Ollama et à gérer un environnement GPU sous Windows.</p>
+          <p>Surtout, j'ai appris à diagnostiquer plutôt qu'à deviner. Profiler avant d'optimiser, afficher la page avant de corriger l'extraction, et privilégier des règles générales plutôt que des corrections propres à un seul livre.</p>
+          <p><strong>Ce que je ferais autrement :</strong></p>
+          <ul>
+            <li>Écrire le <strong>jeu d'évaluation dès le départ</strong>, pour mesurer l'effet de chaque réglage au lieu de juger sur quelques questions.</li>
+            <li>Inspecter l'extraction sur des <strong>livres complets</strong> et sur plusieurs types de pages avant d'écrire le découpage.</li>
+            <li>Exploiter les <strong>signets du PDF</strong> dès la première version.</li>
+          </ul>
+          <p><strong>Pour la suite :</strong></p>
+          <ul>
+            <li>Lancer l'évaluation sur la base complète, puis comparer le modèle de 14 milliards de paramètres et le mode réflexion de Qwen3.</li>
+            <li>Régler un seuil de pertinence minimal pour écarter les extraits hors sujet.</li>
+            <li>Ajouter des <strong>commandes Discord</strong> dédiées, pour chercher une règle ou une créature et filtrer par livre.</li>
+            <li>Prendre en charge mes livres en français et d'autres systèmes de jeu.</li>
+            <li>Ajouter un mode d'aide à la création de personnages non joueurs et de scénarios.</li>
+          </ul>
+        </section>
+      </div>
+    </article>
+
+    <nav class="article-nav">
+      <a href="mymagicaltower-homelab.html">← MyMagicalTower - Homelab</a>
+      <a href="../index.html#projets">Tous les projets →</a>
+    </nav>
+
+    <footer class="cv-footer">&copy; 2026 Nino Rigal</footer>
+  </main>
+
+</body>
+</html>
