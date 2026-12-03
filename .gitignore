@@ -1,0 +1,21 @@
+# Notes de travail et infos sur l'infra : ne jamais publier
+todelete/
+
+# Sources du CV (contiennent téléphone et email personnels)
+data/cv/
+
+# Système / éditeurs
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Artefacts LaTeX
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk

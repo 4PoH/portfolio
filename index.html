@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nino Rigal | Portfolio</title>
+  <meta name="description" content="Portfolio de Nino Rigal, Data Scientist et Data Engineer à Toulouse : parcours, compétences et projets IA / data.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <!-- ── Navigation ───────────────────────────────────────── -->
+  <nav class="site-nav">
+    <div class="site-nav-inner">
+      <a class="site-brand" href="index.html">Nino Rigal</a>
+      <div class="site-links">
+        <a href="#experiences">Expériences</a>
+        <a href="#formation">Formation</a>
+        <a href="#competences">Compétences</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="cv-page">
+
+    <!-- En-tête -->
+    <div class="cv-header">
+      <div class="cv-photo">
+        <!-- Photo : déposer le fichier dans assets/img/photo.jpg (icône affichée tant qu'il est absent) -->
+        <img src="assets/img/photo.jpg" alt="Photo de Nino Rigal" onerror="this.remove()">
+        <i class="fa-solid fa-user"></i>
+      </div>
+      <div class="cv-header-info">
+        <h1 class="cv-name">NINO RIGAL</h1>
+        <div class="cv-title">Consultant BI &nbsp;|&nbsp; Data Engineer &nbsp;|&nbsp; Data Scientist</div>
+        <div class="cv-contacts">
+          <span><i class="fa-solid fa-map-marker-alt"></i>Toulouse - Agen</span>
+          <span class="cv-sep">|</span>
+          <span><i class="fa-solid fa-car"></i>Permis B + véhicule</span>
+        </div>
+        <div class="cv-contacts">
+          <span><i class="fa-brands fa-linkedin"></i><a href="https://fr.linkedin.com/in/nino-rigal-4506a9260" target="_blank" rel="noopener">LinkedIn</a></span>
+          <span class="cv-sep">|</span>
+          <span><i class="fa-solid fa-language"></i>Français natif &bull; Anglais C1 (TOEIC 895)</span>
+        </div>
+        <p class="cv-profile">
+          Curieux de nature, je m'intéresse autant au « comment ça marche » qu'au « pourquoi on le fait comme ça ».
+          Je cherche un poste où la montée en compétence est une ambition partagée, et où je peux m'impliquer sur des sujets d'architecture ou de gestion de projet.
+          J'aime suivre un projet de la donnée brute jusqu'à sa mise en production.
+        </p>
+      </div>
+    </div>
+
+    <!-- Expériences -->
+    <section id="experiences">
+      <h2 class="section-title">Expériences Professionnelles</h2>
+
+      <div class="entry">
+        <div class="entry-left">
+          <div class="entry-title">Consultant BI</div>
+          <div class="entry-sub"><strong>SRA SO</strong> - Alternance</div>
+        </div>
+        <div class="entry-date">Juillet 2024 - Septembre 2026</div>
+      </div>
+      <ul class="entry-list">
+        <li>Conception de pipelines de données : collecte, nettoyage, transformation et automatisation des flux jusqu'à la modélisation (schéma en étoile, DAX) et la livraison de rapports Power BI (dev / recette / prod).</li>
+        <li>Réalisation de tableaux de bord pour grands groupes sur des sujets métier variés (Achats, RH, échéances, semences...), couvrant l'ensemble de la chaîne de valeur.</li>
+        <li>Mission parallèle : participation à la mise en place d'un LLM augmenté par RAG permettant aux utilisateurs de l'ERP (Sage X3) d'interroger leurs données métier en langage naturel.</li>
+        <li>Création de formations clients en français et en anglais.</li>
+      </ul>
+
+      <div class="entry">
+        <div class="entry-left">
+          <div class="entry-title">Développeur ERP - Langage X3</div>
+          <div class="entry-sub"><strong>SRA SO</strong> - Stage → CDD → Alternance</div>
+        </div>
+        <div class="entry-date">Avril 2023 - Juin 2024</div>
+      </div>
+      <ul class="entry-list">
+        <li>Développement en équipe sur ERP Sage X3 (langage propriétaire) avec versionning via outil interne.</li>
+      </ul>
+    </section>
+
+    <!-- Formation -->
+    <section id="formation">
+      <h2 class="section-title">Formation</h2>
+
+      <div class="entry">
+        <div class="entry-left">
+          <div class="entry-title">Certification Microsoft PL-300</div>
+          <div class="entry-sub">Power BI Analyste Données Associate</div>
+        </div>
+        <div class="entry-date">2026</div>
+      </div>
+
+      <div class="entry">
+        <div class="entry-left">
+          <div class="entry-title">Mastère Ingénieur en Science de la Donnée</div>
+          <div class="entry-sub">Spécialisation Apprentissage Automatique - Ynov Campus, Toulouse</div>
+        </div>
+        <div class="entry-date">2024 - 2026</div>
+      </div>
+      <p class="entry-detail">Machine learning, deep learning, NLP (Transformers), agents LLM (LangChain), data engineering et big data (Spark, Kafka, NiFi), MLOps (MLflow, FastAPI), statistiques, éthique de l'IA (RGPD, AI Act), gestion de projet Agile/Scrum. En alternance chez SRA SO.</p>
+
+      <div class="entry">
+        <div class="entry-left">
+          <div class="entry-title">BUT Informatique</div>
+          <div class="entry-sub">Parcours AGED (Administration, Gestion et Exploitation de la Donnée) - IUT Rangueil, Toulouse</div>
+        </div>
+        <div class="entry-date">2021 - 2024</div>
+      </div>
+      <p class="entry-detail">Modélisation de données, bases de données SQL et NoSQL, ETL, informatique décisionnelle et data visualisation, initiation à l'IA (machine learning, deep learning). 3e année en alternance chez SRA SO.</p>
+    </section>
+
+    <!-- Compétences -->
+    <section id="competences">
+      <h2 class="section-title">Compétences</h2>
+      <div class="skills-list">
+        <div class="skill-row">
+          <span class="skill-label">Intelligence artificielle</span>
+          <span class="skill-value">Machine learning · Deep learning · LLM · RAG · Agents (N8N, LangChain)</span>
+        </div>
+        <div class="skill-row">
+          <span class="skill-label">Python</span>
+          <span class="skill-value">Pandas · PyTorch · Keras · Streamlit</span>
+        </div>
+        <div class="skill-row">
+          <span class="skill-label">Data Engineering</span>
+          <span class="skill-value">Pipelines ETL · Spark (PySpark) · Kafka · NiFi</span>
+        </div>
+        <div class="skill-row">
+          <span class="skill-label">Bases de données</span>
+          <span class="skill-value">SQL - SQL Server, MariaDB, Oracle · NoSQL - MongoDB · Modélisation en étoile</span>
+        </div>
+        <div class="skill-row">
+          <span class="skill-label">Industrialisation</span>
+          <span class="skill-value">Docker · Déploiement continu · Git / GitHub · Azure DevOps · MLflow, FastAPI</span>
+        </div>
+        <div class="skill-row">
+          <span class="skill-label">Business Intelligence</span>
+          <span class="skill-value">Power BI · Power Query · DAX · Certification PL-300</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Centres d'intérêt -->
+    <section>
+      <h2 class="section-title">Centres d'Intérêt</h2>
+      <p style="font-size:.83rem; color:#444;">
+        Informatique &bull; Lecture &bull; Jeux de société &bull; Impression 3D &bull; Robotique &bull; Jeu de rôle
+      </p>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact">
+      <h2 class="section-title">Contact</h2>
+      <form class="contact-form" action="https://formspree.io/f/xpqbgejg" method="POST">
+        <div class="form-row">
+          <input type="text" name="name" placeholder="Nom" required>
+          <input type="email" name="email" placeholder="Email" required>
+        </div>
+        <textarea name="message" placeholder="Message" required></textarea>
+        <button class="btn-send" type="submit">Envoyer</button>
+      </form>
+    </section>
+
+    <footer class="cv-footer">&copy; 2026 Nino Rigal</footer>
+  </main>
+
+</body>
+</html>
